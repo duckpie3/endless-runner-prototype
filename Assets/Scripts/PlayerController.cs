@@ -16,11 +16,13 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        float input = Input.GetAxis("Horizontal");
-        Vector3 direction = transform.forward;
+        float inputX = Input.GetAxis("Horizontal");
+        float inputY = Input.GetAxis("Vertical");
+
+        Vector3 direction = inputY * Vector3.forward;
         velocity = direction * speed;
 
-        float targetY = input * maxTilt; 
+        float targetY = inputX * maxTilt; 
         currentTilt = Mathf.Lerp(currentTilt, targetY, Time.deltaTime * speed);
         transform.rotation = Quaternion.identity;
         transform.Rotate(transform.up, currentTilt);
