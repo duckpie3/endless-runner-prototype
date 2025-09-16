@@ -4,6 +4,9 @@ using UnityEngine;
 using UnityEngine.Splines;
 using Unity.Mathematics;
 using Unity.VisualScripting;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 [RequireComponent(typeof(SplineContainer))]
 [RequireComponent(typeof(SplineExtrude))]
@@ -12,6 +15,7 @@ public class RoadGenerator : MonoBehaviour
     [SerializeField] float segmentLength = 5f;
     [SerializeField] float maxTurnAngle = 30f;
     [SerializeField] float tangentLength = 2f;
+    [SerializeField] float maxSlopeAngle = 10f;
 
     static readonly float3 kForward = new float3(0f, 0f, 1f);
     static readonly float3 kUp = new float3(0f, 1f, 0f);
@@ -39,10 +43,19 @@ public class RoadGenerator : MonoBehaviour
         if (spline == null)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (WasJumpPressed())
         {
             AddRoadSegment();
         }
+    }
+
+    bool WasJumpPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+            return true;
+#endif
+        return Input.GetKeyDown(KeyCode.Space) || Input.GetButtonDown("Jump");
     }
 
     void InitializeStateFromSpline()
@@ -79,9 +92,20 @@ public class RoadGenerator : MonoBehaviour
 
         float3 previousForward = math.normalizesafe(math.mul(currentRotation, kForward), kForward);
 
-        float angle = UnityEngine.Random.Range(-maxTurnAngle, maxTurnAngle);
-        quaternion deltaRotation = quaternion.AxisAngle(kUp, math.radians(angle));
-        currentRotation = math.mul(deltaRotation, currentRotation);
+        float yawAngle = UnityEngine.Random.Range(-maxTurnAngle, maxTurnAngle);
+        quaternion yawRotation = quaternion.AxisAngle(kUp, math.radians(yawAngle));
+        currentRotation = math.mul(yawRotation, currentRotation);
+
+        if (maxSlopeAngle > 0f)
+        {
+            float slopeAngle = UnityEngine.Random.Range(-maxSlopeAngle, maxSlopeAngle);
+            if (!Mathf.Approximately(slopeAngle, 0f))
+            {
+                float3 rightAxis = math.normalizesafe(math.mul(currentRotation, new float3(1f, 0f, 0f)), new float3(1f, 0f, 0f));
+                quaternion pitchRotation = quaternion.AxisAngle(rightAxis, math.radians(slopeAngle));
+                currentRotation = math.mul(pitchRotation, currentRotation);
+            }
+        }
 
         float3 newForward = math.normalizesafe(math.mul(currentRotation, kForward), kForward);
         float3 averageForward = math.normalizesafe(previousForward + newForward, newForward);
