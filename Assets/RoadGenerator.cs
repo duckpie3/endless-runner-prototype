@@ -1,0 +1,104 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Splines;
+using Unity.Mathematics;
+using Unity.VisualScripting;
+
+[RequireComponent(typeof(SplineContainer))]
+[RequireComponent(typeof(SplineExtrude))]
+public class RoadGenerator : MonoBehaviour
+{
+    [SerializeField] float segmentLength = 5f;
+    [SerializeField] float maxTurnAngle = 30f;
+    [SerializeField] float tangentLength = 2f;
+
+    static readonly float3 kForward = new float3(0f, 0f, 1f);
+    static readonly float3 kUp = new float3(0f, 1f, 0f);
+
+    SplineContainer container;
+    Spline spline;
+    float3 currentPosition;
+    quaternion currentRotation = quaternion.identity;
+
+    void Start()
+    {
+        container = GetComponent<SplineContainer>();
+        if (container == null || container.Splines.Count == 0)
+        {
+            spline = null;
+            return;
+        }
+
+        spline = container.Splines[0];
+        InitializeStateFromSpline();
+    }
+
+    void Update()
+    {
+        if (spline == null)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            AddRoadSegment();
+        }
+    }
+
+    void InitializeStateFromSpline()
+    {
+        int knotCount = spline.Count;
+        if (knotCount == 0)
+        {
+            currentPosition = float3.zero;
+            currentRotation = quaternion.identity;
+            return;
+        }
+
+        currentPosition = spline[knotCount - 1].Position;
+
+        if (knotCount >= 2)
+        {
+            float3 prevPosition = spline[knotCount - 2].Position;
+            float3 direction = math.normalizesafe(currentPosition - prevPosition, kForward);
+            currentRotation = quaternion.LookRotationSafe(direction, kUp);
+        }
+        else
+        {
+            currentRotation = quaternion.identity;
+        }
+    }
+
+    void AddRoadSegment()
+    {
+        if (spline.Count == 0)
+            return;
+
+        int lastIndex = spline.Count - 1;
+        BezierKnot lastKnot = spline[lastIndex];
+
+        float3 previousForward = math.normalizesafe(math.mul(currentRotation, kForward), kForward);
+
+        float angle = UnityEngine.Random.Range(-maxTurnAngle, maxTurnAngle);
+        quaternion deltaRotation = quaternion.AxisAngle(kUp, math.radians(angle));
+        currentRotation = math.mul(deltaRotation, currentRotation);
+
+        float3 newForward = math.normalizesafe(math.mul(currentRotation, kForward), kForward);
+        float3 averageForward = math.normalizesafe(previousForward + newForward, newForward);
+        float3 newPosition = currentPosition + averageForward * segmentLength;
+
+        lastKnot.TangentOut = previousForward * tangentLength;
+        spline[lastIndex] = lastKnot;
+
+        BezierKnot newKnot = new BezierKnot(newPosition)
+        {
+            TangentIn = -newForward * tangentLength,
+            TangentOut = newForward * tangentLength,
+            Rotation = quaternion.identity
+        };
+
+        spline.Add(newKnot);
+
+        currentPosition = newPosition;
+    }
+}
