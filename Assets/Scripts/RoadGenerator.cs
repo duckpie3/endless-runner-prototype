@@ -4,9 +4,6 @@ using UnityEngine;
 using UnityEngine.Splines;
 using Unity.Mathematics;
 using Unity.VisualScripting;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 [RequireComponent(typeof(SplineContainer))]
 [RequireComponent(typeof(SplineExtrude))]
@@ -43,19 +40,10 @@ public class RoadGenerator : MonoBehaviour
         if (spline == null)
             return;
 
-        if (WasJumpPressed())
+        if (Input.GetKeyDown(KeyCode.Space))
         {
             AddRoadSegment();
         }
-    }
-
-    bool WasJumpPressed()
-    {
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            return true;
-#endif
-        return Input.GetKeyDown(KeyCode.Space) || Input.GetButtonDown("Jump");
     }
 
     void InitializeStateFromSpline()
