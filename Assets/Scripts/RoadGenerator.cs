@@ -13,6 +13,7 @@ public class RoadGenerator : MonoBehaviour
     [SerializeField] float maxTurnAngle = 30f;
     [SerializeField] float tangentLength = 2f;
     [SerializeField] float maxSlopeAngle = 10f;
+    [SerializeField] int numOfSegments = 8;
 
     static readonly float3 kForward = new float3(0f, 0f, 1f);
     static readonly float3 kUp = new float3(0f, 1f, 0f);
@@ -21,26 +22,38 @@ public class RoadGenerator : MonoBehaviour
     Spline spline;
     float3 currentPosition;
     quaternion currentRotation = quaternion.identity;
+    Transform player;
+
+    Vector3 point, tangent;
+    float p = 0;
 
     void Start()
     {
         container = GetComponent<SplineContainer>();
-        if (container == null || container.Splines.Count == 0)
-        {
-            spline = null;
-            return;
-        }
-
         spline = container.Splines[0];
+        player = GameObject.FindGameObjectWithTag("Player").transform;
         InitializeStateFromSpline();
+        InitializeRoad();
     }
 
     void Update()
     {
-        if (spline == null)
-            return;
+        
+        if (spline.Count > 0)
+        {
+            ClosestOnSpline(out p, out point, out tangent);
+        }
+        if (p > 0.4)
+        {
+            AddRoadSegment();
+            spline.RemoveAt(0);
+        }
+    }
 
-        if (Input.GetKeyDown(KeyCode.Space))
+
+    void InitializeRoad()
+    {
+        for (int i = 0; i < numOfSegments; i++)
         {
             AddRoadSegment();
         }
@@ -112,5 +125,26 @@ public class RoadGenerator : MonoBehaviour
         spline.Add(newKnot);
 
         currentPosition = newPosition;
+    }
+
+    // Returns normalized t [0..1], world-space point and tangent on the spline
+    void ClosestOnSpline(out float t, out Vector3 pointW, out Vector3 tangentW)
+    {
+        var spline = container.Spline;
+
+        // Get object's position in the spline's LOCAL space
+        float3 pLocal = container.transform.InverseTransformPoint(player.position);
+
+        // Project to the spline
+        float3 nearestLocal;
+        SplineUtility.GetNearestPoint(spline, pLocal, out nearestLocal, out t, resolution: 8, iterations: 3);  // t is normalized
+
+        // Convert back to world (or use the container’s world evaluators)
+        pointW = container.EvaluatePosition(spline, t);
+        tangentW = container.EvaluateTangent(spline, t);
+    }
+    void OnDrawGizmos()
+    {
+        Gizmos.DrawSphere(point, .5f);
     }
 }
