@@ -213,8 +213,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53fece07e20030a76be88244a924a97f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 30
-  maxTilt: 45
+  maxForwardSpeed: 55
+  maxReverseSpeed: 25
+  acceleration: 40
+  deceleration: 25
+  brakeStrength: 50
+  turnSpeed: 90
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  rideHeight: 0.5
+  groundCheckDistance: 2
+  groundCastOffset: 0.5
+  alignSpeed: 8
 --- !u!54 &439772580
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -242,6 +253,11 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!4 &439772583 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0651d719e3db65e009d1d4d138d472cf, type: 3}
+  m_PrefabInstance: {fileID: 439772576}
+  m_PrefabAsset: {fileID: 0}
 --- !u!136 &439772584
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -464,7 +480,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 864c3a2d331b655f5a09842e592a9697, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  smoothTime: 0.2
+  target: {fileID: 439772583}
+  playerController: {fileID: 439772578}
+  followOffset: {x: 0, y: 4.5, z: -7}
+  followSmoothTime: 0.1
+  rotationSmoothTime: 5
+  baseLookAhead: 6
+  lookAheadSpeedFactor: 0.35
+  maxLookAhead: 15
 --- !u!1 &1574656433
 GameObject:
   m_ObjectHideFlags: 0
@@ -581,7 +604,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   segmentLength: 5
-  maxTurnAngle: 90
+  maxTurnAngle: 180
   tangentLength: 2
   maxSlopeAngle: 10
 --- !u!114 &1574656438
@@ -685,7 +708,7 @@ MeshCollider:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 963194228}
   - {fileID: 705507995}
   - {fileID: 1574656439}
   - {fileID: 439772576}
+  - {fileID: 963194228}
