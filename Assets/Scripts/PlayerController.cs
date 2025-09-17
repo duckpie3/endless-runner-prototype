@@ -26,14 +26,6 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-
-        if (!rb.isKinematic)
-        {
-            Debug.LogWarning("PlayerController expects the attached Rigidbody to be kinematic.");
-            rb.isKinematic = true;
-        }
-
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     void FixedUpdate()
