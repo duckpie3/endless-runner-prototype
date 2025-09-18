@@ -1,0 +1,45 @@
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Splines;
+
+public class CarObstacle : MonoBehaviour
+{
+    [SerializeField] SplineContainer container;
+    [SerializeField] TrafficSpawner tf;
+    
+    // Percentage of the car's position in the spline(road)
+    public float p = 100;
+    public float speed = 1;
+
+    float3 position, tangent, upVector;
+
+    float hOffset = 0f;
+    [SerializeField] float maxhOffset = 6.5f;
+
+    void Start()
+    {
+        container = GameObject.FindGameObjectWithTag("Road").GetComponent<SplineContainer>();
+        // Give the car a random offset from the center of the road
+        hOffset = UnityEngine.Random.Range(-maxhOffset, maxhOffset);
+    }
+
+    void FixedUpdate()
+    {
+
+        // Move the car through the road
+        container.Evaluate(p/100, out position, out tangent, out upVector);
+        Vector3 forward = new Vector3(tangent.x, tangent.y, tangent.z);
+        float3 right = Vector3.Cross(forward, upVector).normalized;
+        position += right * hOffset;
+        transform.position = position;
+        transform.LookAt(transform.position + -forward);
+        p -= Time.deltaTime * speed;
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.DrawSphere(position, 1);
+    }
+}

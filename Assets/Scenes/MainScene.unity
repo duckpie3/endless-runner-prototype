@@ -505,7 +505,7 @@ GameObject:
   - component: {fileID: 1574656440}
   m_Layer: 0
   m_Name: Road Generator
-  m_TagString: Untagged
+  m_TagString: Road
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -524,7 +524,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Container: {fileID: 1574656438}
   m_TargetMesh: {fileID: 0}
-  m_RebuildOnSplineChange: 1
+  m_RebuildOnSplineChange: 0
   m_RebuildFrequency: 30
   m_UpdateColliders: 1
   m_Sides: 8
@@ -603,10 +603,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ca3083c43f3188cfa234fe1ddd71dab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  segmentLength: 5
-  maxTurnAngle: 180
+  segmentLength: 3
+  maxTurnAngle: 0
   tangentLength: 2
-  maxSlopeAngle: 10
+  maxSlopeAngle: 0
+  numOfSegments: 3
+  carObstacle: {fileID: 8355698349091977714, guid: fb9b37b8efb14bb348f4fa58438e3749, type: 3}
 --- !u!114 &1574656438
 MonoBehaviour:
   m_ObjectHideFlags: 0

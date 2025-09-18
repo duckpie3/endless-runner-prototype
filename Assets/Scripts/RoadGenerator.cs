@@ -9,11 +9,12 @@ using Unity.VisualScripting;
 [RequireComponent(typeof(SplineExtrude))]
 public class RoadGenerator : MonoBehaviour
 {
-    [SerializeField] float segmentLength = 5f;
-    [SerializeField] float maxTurnAngle = 30f;
-    [SerializeField] float tangentLength = 2f;
-    [SerializeField] float maxSlopeAngle = 10f;
-    [SerializeField] int numOfSegments = 8;
+    [SerializeField] TrafficSpawner tf;
+    public float segmentLength = 5f;
+    public float maxTurnAngle = 30f;
+    public float tangentLength = 2f;
+    public float maxSlopeAngle = 10f;
+    public int numOfSegments = 8;
 
     static readonly float3 kForward = new float3(0f, 0f, 1f);
     static readonly float3 kUp = new float3(0f, 1f, 0f);
@@ -24,14 +25,14 @@ public class RoadGenerator : MonoBehaviour
     quaternion currentRotation = quaternion.identity;
     Transform player;
 
-    Vector3 point, tangent;
-    float p = 0;
+    float normalizedPlayerPos = 0;
 
     void Start()
     {
         container = GetComponent<SplineContainer>();
         spline = container.Splines[0];
         player = GameObject.FindGameObjectWithTag("Player").transform;
+        GetComponent<SplineExtrude>().RebuildOnSplineChange = true;
         InitializeStateFromSpline();
         InitializeRoad();
     }
@@ -41,12 +42,13 @@ public class RoadGenerator : MonoBehaviour
         
         if (spline.Count > 0)
         {
-            ClosestOnSpline(out p, out point, out tangent);
+            ClosestOnSpline(out normalizedPlayerPos, out _, out _);
         }
-        if (p > 0.4)
+        if (normalizedPlayerPos > 0.4)
         {
             AddRoadSegment();
             spline.RemoveAt(0);
+            tf.UpdateTrafficPos();
         }
     }
 
@@ -85,9 +87,6 @@ public class RoadGenerator : MonoBehaviour
 
     void AddRoadSegment()
     {
-        if (spline.Count == 0)
-            return;
-
         int lastIndex = spline.Count - 1;
         BezierKnot lastKnot = spline[lastIndex];
 
@@ -142,9 +141,5 @@ public class RoadGenerator : MonoBehaviour
         // Convert back to world (or use the container’s world evaluators)
         pointW = container.EvaluatePosition(spline, t);
         tangentW = container.EvaluateTangent(spline, t);
-    }
-    void OnDrawGizmos()
-    {
-        Gizmos.DrawSphere(point, .5f);
     }
 }
