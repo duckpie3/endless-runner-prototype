@@ -1,15 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 
 [RequireComponent(typeof(SplineContainer))]
 [RequireComponent(typeof(SplineExtrude))]
 public class RoadGenerator : MonoBehaviour
 {
-    [SerializeField] TrafficSpawner tf;
+    [SerializeField] CarSpawner cs;
     public float segmentLength = 5f;
     public float maxTurnAngle = 30f;
     public float tangentLength = 2f;
@@ -20,7 +17,7 @@ public class RoadGenerator : MonoBehaviour
     static readonly float3 kUp = new float3(0f, 1f, 0f);
 
     SplineContainer container;
-    Spline spline;
+    public Spline spline;
     float3 currentPosition;
     quaternion currentRotation = quaternion.identity;
     Transform player;
@@ -46,9 +43,10 @@ public class RoadGenerator : MonoBehaviour
         }
         if (normalizedPlayerPos > 0.4)
         {
+            Vector3[] carPositions = cs.SaveCarPositions();
             AddRoadSegment();
             spline.RemoveAt(0);
-            tf.UpdateTrafficPos();
+            cs.UpdateCarPositions(carPositions);
         }
     }
 

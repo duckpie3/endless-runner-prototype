@@ -1,39 +1,46 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movement")]
+    [SerializeField] float timeToMaxSpeed = 30f;
     [SerializeField] float maxForwardSpeed = 20f;
     [SerializeField] float maxReverseSpeed = 8f;
     [SerializeField] float acceleration = 30f;
     [SerializeField] float deceleration = 25f;
     [SerializeField] float brakeStrength = 60f;
     [SerializeField] float turnSpeed = 140f;
-
-    [Header("Grounding")]
-    [SerializeField] LayerMask groundMask = ~0;
-    [SerializeField] float rideHeight = 0.5f;
-    [SerializeField] float groundCheckDistance = 2f;
-    [SerializeField] float groundCastOffset = 0.5f;
     [SerializeField] float alignSpeed = 8f;
 
+    bool onGround = true;
     Rigidbody rb;
+    Player player;
     float currentSpeed;
 
     public float CurrentSpeed => currentSpeed;
 
+    Light lightL, lightR;
+    AudioSource audio;
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        player = GetComponent<Player>();
+        lightL = transform.GetChild(0).GetComponent<Light>();
+        lightR = transform.GetChild(1).GetComponent<Light>();
+        audio = GetComponent<AudioSource>();
     }
 
     void FixedUpdate()
-    {
-        float throttle = Input.GetAxisRaw("Vertical");
-        float steer = Input.GetAxisRaw("Horizontal");
+    {   
+        float @break = onGround ? Input.GetAxisRaw("Break") : 0f;
+        float steer = onGround ? Input.GetAxisRaw("Horizontal") : 0f;
 
-        UpdateSpeed(throttle);
+        lightL.intensity = -@break;
+        lightR.intensity = -@break;
+
+        audio.volume = currentSpeed/100f;
+        UpdateSpeed(1f + @break * 0.4f);
 
         Quaternion rotation = rb.rotation;
         ApplySteering(steer, ref rotation);
@@ -100,17 +107,26 @@ public class PlayerController : MonoBehaviour
 
     void AlignToGround(ref Vector3 position, ref Quaternion rotation, Vector3 forward)
     {
-        Vector3 rayOrigin = position + Vector3.up * groundCastOffset;
-        float rayLength = groundCheckDistance + rideHeight + groundCastOffset;
 
-        if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hitInfo, rayLength, groundMask, QueryTriggerInteraction.Ignore))
+
+        Ray ray = new Ray(transform.position+transform.up, -transform.up);
+        if (Physics.Raycast(ray, out RaycastHit hitInfo, 2f))
         {
+            if (!player.gameOver)
+            {
+                rb.isKinematic = true;
+                onGround = true;
+            }
+        }
+        else
+        {
+            rb.isKinematic = false;
+            onGround = false;
             return;
         }
 
-        float dt = Time.fixedDeltaTime;
-        Vector3 targetPosition = hitInfo.point + hitInfo.normal * rideHeight;
-        position = Vector3.Lerp(position, targetPosition, alignSpeed * dt);
+        Vector3 targetPosition = hitInfo.point;
+        position = Vector3.Lerp(position, targetPosition, alignSpeed * Time.deltaTime);
 
         Vector3 projectedForward = Vector3.ProjectOnPlane(forward, hitInfo.normal);
         if (projectedForward.sqrMagnitude < 0.0001f)
@@ -124,7 +140,7 @@ public class PlayerController : MonoBehaviour
         }
 
         Quaternion targetRotation = Quaternion.LookRotation(projectedForward.normalized, hitInfo.normal);
-        rotation = Quaternion.Slerp(rotation, targetRotation, alignSpeed * dt);
+        rotation = Quaternion.Slerp(rotation, targetRotation, alignSpeed * Time.deltaTime);
     }
 
     void OnValidate()
@@ -135,9 +151,6 @@ public class PlayerController : MonoBehaviour
         deceleration = Mathf.Max(0f, deceleration);
         brakeStrength = Mathf.Max(0f, brakeStrength);
         turnSpeed = Mathf.Max(0f, turnSpeed);
-        rideHeight = Mathf.Max(0f, rideHeight);
-        groundCheckDistance = Mathf.Max(0f, groundCheckDistance);
-        groundCastOffset = Mathf.Max(0f, groundCastOffset);
         alignSpeed = Mathf.Max(0f, alignSpeed);
     }
 }

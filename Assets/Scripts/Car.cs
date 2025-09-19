@@ -1,17 +1,18 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
+using UnityEditor.PackageManager.UI;
 using UnityEngine;
 using UnityEngine.Splines;
 
-public class CarObstacle : MonoBehaviour
+public class Car : MonoBehaviour
 {
     [SerializeField] SplineContainer container;
-    [SerializeField] TrafficSpawner tf;
+    [SerializeField] CarSpawner cs;
     
     // Percentage of the car's position in the spline(road)
-    public float p = 100;
-    public float speed = 1;
+    public float p = 100f;
+    public float speed = 1f;
 
     float3 position, tangent, upVector;
 
@@ -31,6 +32,7 @@ public class CarObstacle : MonoBehaviour
         // Move the car through the road
         container.Evaluate(p/100, out position, out tangent, out upVector);
         Vector3 forward = new Vector3(tangent.x, tangent.y, tangent.z);
+        Vector3 up = new Vector3(upVector.x, upVector.y, -1);
         float3 right = Vector3.Cross(forward, upVector).normalized;
         position += right * hOffset;
         transform.position = position;
