@@ -30,6 +30,7 @@ public class Road : MonoBehaviour
 
     void Start()
     {
+        // Inicializa el spline y genera los primeros segmentos de carretera.
         container = GetComponent<SplineContainer>();
         spline = container.Splines[0];
         player = GameObject.FindGameObjectWithTag("Player").transform;
@@ -51,6 +52,7 @@ public class Road : MonoBehaviour
         }
         if (normalizedPlayerPos > 0.4)
         {
+            // Cuando el jugador avanza lo suficiente se agrega un nuevo tramo y se reposicionan los coches.
             Vector3[] carPositions = carSpawner.SaveCarPositions();
             AddRoadSegment();
             spline.RemoveAt(0);
@@ -64,6 +66,7 @@ public class Road : MonoBehaviour
 
     void InitializeRoad()
     {
+        // Preconstruye varios segmentos para evitar huecos al comenzar.
         for (int i = 0; i < numOfSegments; i++)
         {
             AddRoadSegment();
@@ -94,6 +97,7 @@ public class Road : MonoBehaviour
         }
     }
 
+    // Genera un nuevo tramo con variacion en giro y pendiente.
     void AddRoadSegment()
     {
         int lastIndex = spline.Count - 1;

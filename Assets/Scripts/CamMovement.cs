@@ -25,10 +25,12 @@ public class CamMovement : MonoBehaviour
 
         float dt = Time.deltaTime;
 
+        // Reubica la camara suavemente respetando el offset configurado.
         Vector3 desiredOffset = target.TransformDirection(followOffset);
         Vector3 desiredPosition = target.position + desiredOffset;
         transform.position = Vector3.SmoothDamp(transform.position, desiredPosition, ref positionVelocity, followSmoothTime, Mathf.Infinity, dt);
 
+        // Calcula hacia donde debe mirar la camara segun el movimiento del jugador.
         Vector3 focusPoint = CalculateFocusPoint(dt);
         Vector3 lookDirection = (focusPoint - transform.position).normalized;
         if (lookDirection.sqrMagnitude < 0.0001f)
@@ -58,6 +60,7 @@ public class CamMovement : MonoBehaviour
             velocity = (target.position - lastTargetPosition) / deltaTime;
         }
 
+        // Ajusta la mirada hacia adelante con la velocidad para anticipar el recorrido.
         if (velocity.sqrMagnitude > 0.01f)
         {
             forward = velocity.normalized;

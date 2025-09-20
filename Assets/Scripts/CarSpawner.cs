@@ -15,6 +15,7 @@ public class CarSpawner : MonoBehaviour
     [SerializeField] float maxPOffset = 20f;
     void Update()
     {
+        // Genera vehiculos periodicamente reutilizando instancias cuando es posible.
         if (Time.time > nextSpawnTime)
         {
             carInstances.Add(SpawnCar());
@@ -25,6 +26,7 @@ public class CarSpawner : MonoBehaviour
         {
             if (carInstances[i].p <= 0)
             {
+                // Devuelve el coche a la cola cuando termina su recorrido.
                 carPool.Enqueue(carInstances[i]);
                 carInstances.RemoveAt(i);
                 i--;
@@ -32,6 +34,7 @@ public class CarSpawner : MonoBehaviour
         }
     }
     
+    // Obtiene un coche listo para aparecer y lo inicializa con velocidad y progreso.
     public Car SpawnCar()
     {
         Car car;
@@ -49,6 +52,7 @@ public class CarSpawner : MonoBehaviour
         return car;
     }
 
+    // Guarda las posiciones actuales para reubicarlas tras regenerar el camino.
     public Vector3[] SaveCarPositions()
     {
         int count = carInstances.Count;
@@ -60,6 +64,7 @@ public class CarSpawner : MonoBehaviour
         return positions;
     }
 
+    // Reproyecta las posiciones guardadas al nuevo spline para conservar el trafico.
     public void UpdateCarPositions(Vector3[] positions)
     {
         if (positions.Length != carInstances.Count)

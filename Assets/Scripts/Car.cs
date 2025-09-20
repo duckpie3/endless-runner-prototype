@@ -19,6 +19,7 @@ public class Car : MonoBehaviour
 
     void Start()
     {
+        // Obtiene el spline de la carretera para seguirlo cada cuadro.
         container = GameObject.FindGameObjectWithTag("Road").GetComponent<SplineContainer>();
         // Give the car a random offset from the center of the road
         hOffset = UnityEngine.Random.Range(-maxhOffset, maxhOffset);
@@ -34,6 +35,7 @@ public class Car : MonoBehaviour
         float3 right = Vector3.Cross(forward, upVector).normalized;
         position += right * hOffset;
         transform.position = position;
+        // Asegura que el coche mire hacia la direccion del trafico.
         transform.LookAt(transform.position + -forward);
         p -= Time.deltaTime * speed;
     }

@@ -30,6 +30,7 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {   
+        // Lee entradas y solo permite control cuando el vehiculo esta sobre el suelo.
         float throttle = isGrounded ? Input.GetAxisRaw("Throttle") : 0f;
         float @break = isGrounded ? Input.GetAxisRaw("Break"): 0f; 
         float steer = isGrounded ? Input.GetAxisRaw("Horizontal") : 0f;
@@ -58,6 +59,7 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    // Ajusta la velocidad actual aplicando aceleracion, frenado y desaceleracion natural.
     void UpdateSpeed(float throttle)
     {
         float dt = Time.fixedDeltaTime;
@@ -101,6 +103,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // Gira segun la direccion del movimiento para evitar derrapes al detenerse.
         float dt = Time.fixedDeltaTime;
         float direction = Mathf.Sign(CurrentSpeed);
         float speedFactor = Mathf.Clamp01(Mathf.Abs(CurrentSpeed) / maxForwardSpeed);
@@ -108,6 +111,7 @@ public class PlayerController : MonoBehaviour
         rotation *= Quaternion.Euler(0f, yawAngle, 0f);
     }
 
+    // Mantiene el vehiculo adherido y alineado con la carretera generada.
     void AlignToGround(ref Vector3 position, ref Quaternion rotation, Vector3 forward)
     {
         Ray ray = new Ray(transform.position+transform.up, -transform.up);
@@ -126,6 +130,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // Suaviza la posicion y rotacion para que el coche siga la superficie del terreno.
         Vector3 targetPosition = hitInfo.point;
         position = Vector3.Lerp(position, targetPosition, alignSpeed * Time.deltaTime);
 

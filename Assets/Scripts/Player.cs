@@ -15,6 +15,7 @@ public class Player : MonoBehaviour
 
     void Start()
     {
+        // Cachea las referencias clave del jugador y el camino actual.
         rb = GetComponent<Rigidbody>();
         road = GameObject.FindGameObjectWithTag("Road").GetComponent<Road>();
         controller = GetComponent<PlayerController>();
@@ -27,8 +28,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        bool grounded = controller != null ? controller.isGrounded : true;
-
+        // Al tocar el suelo se reinicia el temporizador de caida prolongada.
         if (controller.isGrounded)
         {
             airborneTimer = 0f;
@@ -37,6 +37,7 @@ public class Player : MonoBehaviour
 
         airborneTimer += Time.deltaTime;
 
+        // Si pasa demasiado tiempo en el aire se considera derrota.
         if (airborneTimer >= 3f)
         {
             gameOver = true;
@@ -49,6 +50,7 @@ public class Player : MonoBehaviour
         {
             return;
         }
+        // Marca el choque como fin de partida y aplica una reaccion fisica.
         gameOver = true;
         gameObject.layer = 6;
         rb.isKinematic = false;
