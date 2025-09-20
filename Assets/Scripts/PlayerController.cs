@@ -13,7 +13,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float turnSpeed = 140f;
     [SerializeField] float alignSpeed = 8f;
 
-    bool onGround = true;
+    public bool isGrounded = true;
     Rigidbody rb;
     Player player;
     float currentSpeed;
@@ -33,9 +33,9 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {   
-        float throttle = onGround ? Input.GetAxisRaw("Throttle") : 0f;
-        float @break = onGround ? Input.GetAxisRaw("Break"): 0f; 
-        float steer = onGround ? Input.GetAxisRaw("Horizontal") : 0f;
+        float throttle = isGrounded ? Input.GetAxisRaw("Throttle") : 0f;
+        float @break = isGrounded ? Input.GetAxisRaw("Break"): 0f; 
+        float steer = isGrounded ? Input.GetAxisRaw("Horizontal") : 0f;
         
 
         lightL.intensity = -@break;
@@ -117,13 +117,13 @@ public class PlayerController : MonoBehaviour
             if (!player.gameOver)
             {
                 rb.isKinematic = true;
-                onGround = true;
+                isGrounded = true;
             }
         }
         else
         {
             rb.isKinematic = false;
-            onGround = false;
+            isGrounded = false;
             return;
         }
 

@@ -54,7 +54,6 @@ public class Road : MonoBehaviour
             AddRoadSegment();
             spline.RemoveAt(0);
             carSpawner.UpdateCarPositions(carPositions);
-            print(container.CalculateLength());
             prevDistance = 0f;
         }
         traveledDistance += deltaDistance;
