@@ -230,12 +230,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timeToMaxSpeed: 30
-  maxForwardSpeed: 55
+  maxForwardSpeed: 80
   maxReverseSpeed: 25
   acceleration: 40
   deceleration: 25
   brakeStrength: 50
-  turnSpeed: 120
+  turnSpeed: 90
   alignSpeed: 8
 --- !u!54 &439772580
 Rigidbody:
@@ -317,13 +317,13 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: 67197874887e17ea88240bd4e2ac2d8d, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.3
+  m_Volume: 0.6
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 80
+  Priority: 96
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -507,6 +507,7 @@ GameObject:
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
   - component: {fileID: 963194229}
+  - component: {fileID: 963194230}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -608,6 +609,102 @@ MonoBehaviour:
   baseLookAhead: 6
   lookAheadSpeedFactor: 0.35
   maxLookAhead: 15
+--- !u!82 &963194230
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: ad5937a163f622e21a64150f574a0033, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 0
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1087446558
 GameObject:
   m_ObjectHideFlags: 0
@@ -637,7 +734,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95624ed1d6fcb779084dffd9cf03f17f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rg: {fileID: 1574656437}
+  road: {fileID: 1574656437}
   timeBetweenSpawns: 2
   carPrefabs:
   - {fileID: 8637727705165545281, guid: c025ad814ab9abfdaaa8c529984616e7, type: 3}
@@ -648,7 +745,7 @@ MonoBehaviour:
   - {fileID: 8355698349091977714, guid: fb9b37b8efb14bb348f4fa58438e3749, type: 3}
   carInstances: []
   carSpeed: 1
-  maxPOffset: 20
+  maxPOffset: 40
 --- !u!4 &1087446560
 Transform:
   m_ObjectHideFlags: 0
@@ -775,7 +872,7 @@ GameObject:
   - component: {fileID: 1574656440}
   - component: {fileID: 1574656441}
   m_Layer: 6
-  m_Name: Road Generator
+  m_Name: Road
   m_TagString: Road
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -874,12 +971,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ca3083c43f3188cfa234fe1ddd71dab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cs: {fileID: 1087446559}
-  segmentLength: 3
+  carSpawner: {fileID: 1087446559}
+  segmentLength: 6
   maxTurnAngle: 0
   tangentLength: 1
   maxSlopeAngle: 0
-  numOfSegments: 5
+  numOfSegments: 3
   spline:
     m_EditModeType: 1
     m_Knots: []
@@ -893,6 +990,9 @@ MonoBehaviour:
       m_Data: []
     m_ObjectData:
       m_Data: []
+  roadLength: 0
+  normalizedPlayerPos: 0
+  traveledDistance: 0
 --- !u!114 &1574656438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1065,9 +1165,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9ba7797c5d0cacb9b1f8845cac8765c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxTurnAngle: 250
+  maxTurnAngle: 200
   maxSlopeAngle: 10
-  maxDifficultyTime: 200
+  distToMaxDifficulty: 15000
   maxCarSpeed: 5
   minCarSpawnTime: 0.5
 --- !u!4 &1609534994

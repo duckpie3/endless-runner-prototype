@@ -18,11 +18,15 @@ public class Road : MonoBehaviour
 
     SplineContainer container;
     public Spline spline;
+    public float roadLength;
     float3 currentPosition;
     quaternion currentRotation = quaternion.identity;
     Transform player;
 
-    float normalizedPlayerPos = 0;
+    public float normalizedPlayerPos = 0f;
+    float prevDistance = 0f;
+    float deltaDistance;
+    public float traveledDistance = 0f;
 
     void Start()
     {
@@ -32,14 +36,17 @@ public class Road : MonoBehaviour
         GetComponent<SplineExtrude>().RebuildOnSplineChange = true;
         InitializeStateFromSpline();
         InitializeRoad();
+        roadLength = container.CalculateLength();
     }
 
     void Update()
     {
-        
+        deltaDistance = roadLength * normalizedPlayerPos - prevDistance;
+        prevDistance = roadLength * normalizedPlayerPos;
+
         if (spline.Count > 0)
         {
-            ClosestOnSpline(out normalizedPlayerPos, out _, out _);
+            ClosestOnSpline(player, out normalizedPlayerPos, out _, out _);
         }
         if (normalizedPlayerPos > 0.4)
         {
@@ -47,7 +54,11 @@ public class Road : MonoBehaviour
             AddRoadSegment();
             spline.RemoveAt(0);
             carSpawner.UpdateCarPositions(carPositions);
+            print(container.CalculateLength());
+            prevDistance = 0f;
         }
+        traveledDistance += deltaDistance;
+        
     }
 
 
@@ -124,8 +135,8 @@ public class Road : MonoBehaviour
         currentPosition = newPosition;
     }
 
-    // Returns normalized t [0..1], world-space point and tangent on the spline
-    void ClosestOnSpline(out float t, out Vector3 pointW, out Vector3 tangentW)
+
+    public void ClosestOnSpline(Transform transform, out float t, out Vector3 pointW, out Vector3 tangentW)
     {
         var spline = container.Spline;
 

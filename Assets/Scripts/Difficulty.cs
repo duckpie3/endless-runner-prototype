@@ -8,7 +8,7 @@ public class Difficulty : MonoBehaviour
     float turnAngle = 0f;
     public float maxSlopeAngle = 15f;
     float slopeAngle = 0;
-    public float maxDifficultyTime = 100f;
+    public float distToMaxDifficulty = 4000f;
     float carSpeed = 2f;
     public float maxCarSpeed = 15f;
     float carSpawnTime = 3f;
@@ -26,7 +26,7 @@ public class Difficulty : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        float percent = Mathf.Clamp01(Time.time / maxDifficultyTime);
+        float percent = Mathf.Clamp01(road.traveledDistance / distToMaxDifficulty);
         turnAngle = Mathf.Lerp(0, maxTurnAngle, percent);
         slopeAngle = Mathf.Lerp(0, maxSlopeAngle, percent);
         carSpeed = Mathf.Lerp(1, maxCarSpeed, percent);

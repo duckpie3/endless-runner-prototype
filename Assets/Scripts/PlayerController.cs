@@ -33,14 +33,16 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {   
-        float @break = onGround ? Input.GetAxisRaw("Break") : 0f;
+        float throttle = onGround ? Input.GetAxisRaw("Throttle") : 0f;
+        float @break = onGround ? Input.GetAxisRaw("Break"): 0f; 
         float steer = onGround ? Input.GetAxisRaw("Horizontal") : 0f;
+        
 
         lightL.intensity = -@break;
         lightR.intensity = -@break;
 
         audioSource.volume = currentSpeed/100f;
-        UpdateSpeed(1f + @break * 0.4f);
+        UpdateSpeed(0.7f + throttle*0.3f + @break*0.2f);
 
         Quaternion rotation = rb.rotation;
         ApplySteering(steer, ref rotation);

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 
 public class CarSpawner : MonoBehaviour
 {
