@@ -20,7 +20,6 @@ public class Player : MonoBehaviour
         controller = GetComponent<PlayerController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (gameOver)
@@ -40,7 +39,6 @@ public class Player : MonoBehaviour
 
         if (airborneTimer >= 3f)
         {
-            print("Game Over");
             gameOver = true;
         }
     }
@@ -52,7 +50,6 @@ public class Player : MonoBehaviour
             return;
         }
         gameOver = true;
-        print("Game Over");
         gameObject.layer = 6;
         rb.isKinematic = false;
         Vector3 dir = rb.velocity.normalized;

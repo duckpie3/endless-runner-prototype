@@ -4,20 +4,18 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] float maxForwardSpeed = 20f;
-    [SerializeField] float maxReverseSpeed = 8f;
-    [SerializeField] float acceleration = 30f;
-    [SerializeField] float deceleration = 25f;
-    [SerializeField] float brakeStrength = 60f;
     [SerializeField] float turnSpeed = 140f;
-    [SerializeField] float alignSpeed = 8f;
+    [SerializeField] float maxForwardSpeed = 20f;
+    float maxReverseSpeed = 8f;
+    float acceleration = 30f;
+    float deceleration = 25f;
+    float brakeStrength = 60f;
+    float alignSpeed = 8f;
 
     public bool isGrounded = true;
     Rigidbody rb;
     Player player;
-    float currentSpeed;
-
-    public float CurrentSpeed => currentSpeed;
+    public float CurrentSpeed;
 
     Light lightL, lightR;
     AudioSource audioSource;
@@ -36,11 +34,11 @@ public class PlayerController : MonoBehaviour
         float @break = isGrounded ? Input.GetAxisRaw("Break"): 0f; 
         float steer = isGrounded ? Input.GetAxisRaw("Horizontal") : 0f;
         
-
         lightL.intensity = -@break;
         lightR.intensity = -@break;
 
-        audioSource.volume = currentSpeed/100f;
+        audioSource.volume = CurrentSpeed/100f;
+
         UpdateSpeed(0.7f + throttle*0.3f + @break*0.2f);
 
         Quaternion rotation = rb.rotation;
@@ -48,7 +46,7 @@ public class PlayerController : MonoBehaviour
 
         float dt = Time.fixedDeltaTime;
         Vector3 forward = rotation * Vector3.forward;
-        Vector3 position = rb.position + forward * currentSpeed * dt;
+        Vector3 position = rb.position + forward * CurrentSpeed * dt;
 
         AlignToGround(ref position, ref rotation, forward);
 
@@ -66,29 +64,29 @@ public class PlayerController : MonoBehaviour
 
         if (throttle > 0f)
         {
-            if (currentSpeed < 0f)
+            if (CurrentSpeed < 0f)
             {
-                currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, brakeStrength * dt);
+                CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, brakeStrength * dt);
             }
 
             float targetSpeed = maxForwardSpeed * Mathf.Clamp01(throttle);
-            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * dt);
+            CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, acceleration * dt);
             return;
         }
 
         if (throttle < 0f)
         {
-            if (currentSpeed > 0f)
+            if (CurrentSpeed > 0f)
             {
-                currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, brakeStrength * dt);
+                CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, brakeStrength * dt);
             }
 
             float targetSpeed = -maxReverseSpeed * Mathf.Clamp01(-throttle);
-            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * dt);
+            CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, acceleration * dt);
             return;
         }
 
-        currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, deceleration * dt);
+        CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, deceleration * dt);
     }
 
     void ApplySteering(float steer, ref Quaternion rotation)
@@ -98,22 +96,20 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (Mathf.Abs(currentSpeed) < 0.1f)
+        if (Mathf.Abs(CurrentSpeed) < 0.1f)
         {
             return;
         }
 
         float dt = Time.fixedDeltaTime;
-        float direction = Mathf.Sign(currentSpeed);
-        float speedFactor = Mathf.Clamp01(Mathf.Abs(currentSpeed) / maxForwardSpeed);
+        float direction = Mathf.Sign(CurrentSpeed);
+        float speedFactor = Mathf.Clamp01(Mathf.Abs(CurrentSpeed) / maxForwardSpeed);
         float yawAngle = steer * direction * turnSpeed * speedFactor * dt;
         rotation *= Quaternion.Euler(0f, yawAngle, 0f);
     }
 
     void AlignToGround(ref Vector3 position, ref Quaternion rotation, Vector3 forward)
     {
-
-
         Ray ray = new Ray(transform.position+transform.up, -transform.up);
         if (Physics.Raycast(ray, out RaycastHit hitInfo, 2f))
         {
@@ -146,16 +142,5 @@ public class PlayerController : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(projectedForward.normalized, hitInfo.normal);
         rotation = Quaternion.Slerp(rotation, targetRotation, alignSpeed * Time.deltaTime);
-    }
-
-    void OnValidate()
-    {
-        maxForwardSpeed = Mathf.Max(0f, maxForwardSpeed);
-        maxReverseSpeed = Mathf.Max(0f, maxReverseSpeed);
-        acceleration = Mathf.Max(0f, acceleration);
-        deceleration = Mathf.Max(0f, deceleration);
-        brakeStrength = Mathf.Max(0f, brakeStrength);
-        turnSpeed = Mathf.Max(0f, turnSpeed);
-        alignSpeed = Mathf.Max(0f, alignSpeed);
     }
 }

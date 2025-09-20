@@ -12,7 +12,6 @@ public class UI : MonoBehaviour
     [SerializeField] GameObject scoreScreen;
     [SerializeField] GameObject gameOverScreen;
     [SerializeField] Player player;
-    // Update is called once per frame
 
     void Start()
     {

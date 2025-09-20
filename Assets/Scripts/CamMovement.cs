@@ -68,13 +68,4 @@ public class CamMovement : MonoBehaviour
 
         return target.position + forward * lookAheadDistance;
     }
-
-    void OnValidate()
-    {
-        followSmoothTime = Mathf.Max(0f, followSmoothTime);
-        rotationSmoothTime = Mathf.Max(0f, rotationSmoothTime);
-        baseLookAhead = Mathf.Max(0f, baseLookAhead);
-        lookAheadSpeedFactor = Mathf.Max(0f, lookAheadSpeedFactor);
-        maxLookAhead = Mathf.Max(baseLookAhead, maxLookAhead);
-    }
 }

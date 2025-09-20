@@ -15,7 +15,6 @@ public class Difficulty : MonoBehaviour
     public float minCarSpawnTime = 0.5f;
     Road road;
     CarSpawner carSpawner;
-    // Start is called before the first frame update
     void Start()
     {
         road = GameObject.FindGameObjectWithTag("Road").GetComponent<Road>();
@@ -23,7 +22,6 @@ public class Difficulty : MonoBehaviour
 
     }
 
-    // Update is called once per frame
     void Update()
     {
         float percent = Mathf.Clamp01(road.traveledDistance / distToMaxDifficulty);

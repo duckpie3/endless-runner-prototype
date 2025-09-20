@@ -5,7 +5,6 @@ using Unity.Mathematics;
 
 public class CarSpawner : MonoBehaviour
 {
-    
     [SerializeField] Road road;
     public float timeBetweenSpawns = 2f;
     [SerializeField] GameObject[] carPrefabs;
@@ -14,7 +13,6 @@ public class CarSpawner : MonoBehaviour
     float nextSpawnTime = 0;
     public float carSpeed = 1f;
     [SerializeField] float maxPOffset = 20f;
-    // Update is called once per frame
     void Update()
     {
         if (Time.time > nextSpawnTime)
@@ -22,7 +20,6 @@ public class CarSpawner : MonoBehaviour
             carInstances.Add(SpawnCar());
             nextSpawnTime = Time.time + timeBetweenSpawns;
         }
-
 
         for (int i = 0; i < carInstances.Count; i++)
         {

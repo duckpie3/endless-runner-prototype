@@ -13,8 +13,8 @@ public class Road : MonoBehaviour
     public float maxSlopeAngle = 10f;
     public int numOfSegments = 8;
 
-    static readonly float3 kForward = new float3(0f, 0f, 1f);
-    static readonly float3 kUp = new float3(0f, 1f, 0f);
+    float3 kForward = new float3(0f, 0f, 1f);
+    float3 kUp = new float3(0f, 1f, 0f);
 
     SplineContainer container;
     public Spline spline;

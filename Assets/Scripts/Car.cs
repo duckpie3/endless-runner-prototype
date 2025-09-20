@@ -10,12 +10,10 @@ public class Car : MonoBehaviour
     [SerializeField] SplineContainer container;
     [SerializeField] CarSpawner carSpawner;
     
-    // Percentage of the car's position in the spline(road)
     public float p = 100f;
     public float speed = 1f;
 
     float3 position, tangent, upVector;
-
     float hOffset = 0f;
     [SerializeField] float maxhOffset = 6.5f;
 
@@ -38,10 +36,5 @@ public class Car : MonoBehaviour
         transform.position = position;
         transform.LookAt(transform.position + -forward);
         p -= Time.deltaTime * speed;
-    }
-
-    void OnDrawGizmos()
-    {
-        Gizmos.DrawSphere(position, 1);
     }
 }
