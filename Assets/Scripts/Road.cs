@@ -24,7 +24,7 @@ public class Road : MonoBehaviour
     Transform player;
 
     public float normalizedPlayerPos = 0f;
-    float prevDistance = 0f;
+    float prevDistance;
     float deltaDistance;
     public float traveledDistance = 0f;
 
@@ -37,6 +37,7 @@ public class Road : MonoBehaviour
         InitializeStateFromSpline();
         InitializeRoad();
         roadLength = container.CalculateLength();
+        prevDistance = roadLength * normalizedPlayerPos;
     }
 
     void Update()
