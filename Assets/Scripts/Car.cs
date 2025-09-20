@@ -8,7 +8,7 @@ using UnityEngine.Splines;
 public class Car : MonoBehaviour
 {
     [SerializeField] SplineContainer container;
-    [SerializeField] CarSpawner cs;
+    [SerializeField] CarSpawner carSpawner;
     
     // Percentage of the car's position in the spline(road)
     public float p = 100f;

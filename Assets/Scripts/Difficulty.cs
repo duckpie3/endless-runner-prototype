@@ -13,13 +13,13 @@ public class Difficulty : MonoBehaviour
     public float maxCarSpeed = 15f;
     float carSpawnTime = 3f;
     public float minCarSpawnTime = 0.5f;
-    RoadGenerator rg;
-    CarSpawner cs;
+    Road road;
+    CarSpawner carSpawner;
     // Start is called before the first frame update
     void Start()
     {
-        rg = GameObject.FindGameObjectWithTag("Road").GetComponent<RoadGenerator>();
-        cs = GameObject.Find("Car Spawner").GetComponent<CarSpawner>();
+        road = GameObject.FindGameObjectWithTag("Road").GetComponent<Road>();
+        carSpawner = GameObject.Find("Car Spawner").GetComponent<CarSpawner>();
 
     }
 
@@ -32,9 +32,9 @@ public class Difficulty : MonoBehaviour
         carSpeed = Mathf.Lerp(1, maxCarSpeed, percent);
         carSpawnTime = Mathf.Lerp(minCarSpawnTime, 3f, 1-percent);
 
-        rg.maxTurnAngle = turnAngle;
-        rg.maxSlopeAngle = slopeAngle;
-        cs.carSpeed = carSpeed;
-        cs.timeBetweenSpawns = carSpawnTime;
+        road.maxTurnAngle = turnAngle;
+        road.maxSlopeAngle = slopeAngle;
+        carSpawner.carSpeed = carSpeed;
+        carSpawner.timeBetweenSpawns = carSpawnTime;
     }
 }

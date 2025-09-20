@@ -8,7 +8,7 @@ using Unity.VisualScripting;
 public class CarSpawner : MonoBehaviour
 {
     
-    [SerializeField] RoadGenerator rg;
+    [SerializeField] Road road;
     public float timeBetweenSpawns = 2f;
     [SerializeField] GameObject[] carPrefabs;
     public List<Car> carInstances = new List<Car>();
@@ -74,8 +74,8 @@ public class CarSpawner : MonoBehaviour
 
         for (int i = 0; i < positions.Length; i++)
         {
-            float3 pLocal = rg.transform.InverseTransformPoint(positions[i]);
-            SplineUtility.GetNearestPoint(rg.spline, pLocal, out _, out float t, resolution: 8, iterations: 3);
+            float3 pLocal = road.transform.InverseTransformPoint(positions[i]);
+            SplineUtility.GetNearestPoint(road.spline, pLocal, out _, out float t, resolution: 8, iterations: 3);
             carInstances[i].p = t * 100f;
             
         }

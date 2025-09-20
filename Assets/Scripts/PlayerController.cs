@@ -21,14 +21,14 @@ public class PlayerController : MonoBehaviour
     public float CurrentSpeed => currentSpeed;
 
     Light lightL, lightR;
-    AudioSource audio;
+    AudioSource audioSource;
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         player = GetComponent<Player>();
         lightL = transform.GetChild(0).GetComponent<Light>();
         lightR = transform.GetChild(1).GetComponent<Light>();
-        audio = GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     void FixedUpdate()
@@ -39,7 +39,7 @@ public class PlayerController : MonoBehaviour
         lightL.intensity = -@break;
         lightR.intensity = -@break;
 
-        audio.volume = currentSpeed/100f;
+        audioSource.volume = currentSpeed/100f;
         UpdateSpeed(1f + @break * 0.4f);
 
         Quaternion rotation = rb.rotation;

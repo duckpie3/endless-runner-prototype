@@ -4,9 +4,9 @@ using Unity.Mathematics;
 
 [RequireComponent(typeof(SplineContainer))]
 [RequireComponent(typeof(SplineExtrude))]
-public class RoadGenerator : MonoBehaviour
+public class Road : MonoBehaviour
 {
-    [SerializeField] CarSpawner cs;
+    [SerializeField] CarSpawner carSpawner;
     public float segmentLength = 5f;
     public float maxTurnAngle = 30f;
     public float tangentLength = 2f;
@@ -43,10 +43,10 @@ public class RoadGenerator : MonoBehaviour
         }
         if (normalizedPlayerPos > 0.4)
         {
-            Vector3[] carPositions = cs.SaveCarPositions();
+            Vector3[] carPositions = carSpawner.SaveCarPositions();
             AddRoadSegment();
             spline.RemoveAt(0);
-            cs.UpdateCarPositions(carPositions);
+            carSpawner.UpdateCarPositions(carPositions);
         }
     }
 
