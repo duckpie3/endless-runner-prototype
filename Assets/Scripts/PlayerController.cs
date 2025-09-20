@@ -4,7 +4,6 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] float timeToMaxSpeed = 30f;
     [SerializeField] float maxForwardSpeed = 20f;
     [SerializeField] float maxReverseSpeed = 8f;
     [SerializeField] float acceleration = 30f;
@@ -53,8 +52,12 @@ public class PlayerController : MonoBehaviour
 
         AlignToGround(ref position, ref rotation, forward);
 
-        rb.MovePosition(position);
-        rb.MoveRotation(rotation);
+        if (!player.gameOver)
+        {
+            rb.MovePosition(position);
+            rb.MoveRotation(rotation);
+        }
+
     }
 
     void UpdateSpeed(float throttle)
