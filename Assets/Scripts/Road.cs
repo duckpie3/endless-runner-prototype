@@ -21,8 +21,8 @@ public class Road : MonoBehaviour
     public float roadLength;
     float3 currentPosition;
     quaternion currentRotation = quaternion.identity;
-    Transform player;
-
+    Transform playerTransform;
+    Player player;
     public float normalizedPlayerPos = 0f;
     float prevDistance;
     float deltaDistance;
@@ -33,7 +33,8 @@ public class Road : MonoBehaviour
         // Inicializa el spline y genera los primeros segmentos de carretera.
         container = GetComponent<SplineContainer>();
         spline = container.Splines[0];
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        player = GameObject.FindGameObjectWithTag("Player").GetComponent<Player>();
+        playerTransform = player.transform;
         GetComponent<SplineExtrude>().RebuildOnSplineChange = true;
         InitializeStateFromSpline();
         InitializeRoad();
@@ -48,7 +49,7 @@ public class Road : MonoBehaviour
 
         if (spline.Count > 0)
         {
-            ClosestOnSpline(player, out normalizedPlayerPos, out _, out _);
+            ClosestOnSpline(playerTransform, out normalizedPlayerPos, out _, out _);
         }
         if (normalizedPlayerPos > 0.4)
         {
@@ -59,7 +60,10 @@ public class Road : MonoBehaviour
             carSpawner.UpdateCarPositions(carPositions);
             prevDistance = 0f;
         }
-        traveledDistance += deltaDistance;
+        if (!player.gameOver)
+        {
+            traveledDistance += deltaDistance;
+        }
         
     }
 
@@ -145,7 +149,7 @@ public class Road : MonoBehaviour
         var spline = container.Spline;
 
         // Get object's position in the spline's LOCAL space
-        float3 pLocal = container.transform.InverseTransformPoint(player.position);
+        float3 pLocal = container.transform.InverseTransformPoint(playerTransform.position);
 
         // Project to the spline
         float3 nearestLocal;

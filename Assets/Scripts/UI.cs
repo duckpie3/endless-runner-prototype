@@ -12,19 +12,15 @@ public class UI : MonoBehaviour
     [SerializeField] GameObject scoreScreen;
     [SerializeField] GameObject gameOverScreen;
     [SerializeField] Player player;
-
-    void Start()
-    {
-    }
     void Update()
     {
         // Actualiza la puntuacion mostrada con la distancia recorrida.
-        score.text = ((int)road.traveledDistance).ToString() + " m";
+        score.text = ((int)road.traveledDistance).ToString();
         if (player.gameOver)
         {
             scoreScreen.SetActive(false);
             gameOverScreen.SetActive(true);
-
+            gameOverScreen.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = "Score: " + score.text;
         }
     }
 
@@ -37,6 +33,9 @@ public class UI : MonoBehaviour
     public void Pause()
     {
         // Alterna la escala de tiempo para pausar o reanudar el juego.
-        Time.timeScale = Time.timeScale == 1f ? 0f : 1;
+        int pause = Time.timeScale == 1 ? 0 : 1;
+        Time.timeScale = pause;
+        transform.GetChild(1).GetComponent<Image>().enabled = pause != 1;
+        transform.GetChild(1).transform.GetChild(1).gameObject.SetActive(pause != 1);
     }
 }
